@@ -1,0 +1,19 @@
+{
+  "name": "spike",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "@ckb-ccc/core": "^1.25.0",
+    "@nervosnetwork/fiber-js": "^0.10.1",
+    "esbuild": "^0.28.2",
+    "yaml": "^2.9.1"
+  }
+}

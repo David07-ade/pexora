@@ -1,0 +1,9 @@
+node_modules/
+.env*
+!.env.example
+spike/keys.json
+spike/profile-*/
+spike/out/
+.fiber/
+.next/
+test-results/
