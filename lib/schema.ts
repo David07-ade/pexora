@@ -10,7 +10,7 @@ create unique index if not exists one_live_payment_per_invoice on payments (invo
 create unique index if not exists one_live_payment_per_hash on payments (payment_hash) where status <> 'failed';
 create table if not exists service_receipts (id text primary key, payment_id text not null unique references payments, body jsonb not null, signature text not null, received_at timestamptz not null default now());
 create table if not exists audit_events (seq bigserial primary key, task_id text, payment_id text, kind text not null, detail jsonb not null, at timestamptz not null default now());
-create or replace function audit_is_append_only() returns trigger language plpgsql as $$ begin raise exception 'audit_events is append-only'; end $$;
+create or replace function audit_is_append_only() returns trigger language plpgsql set search_path = '' as $$ begin raise exception 'audit_events is append-only'; end $$;
 drop trigger if exists audit_guard on audit_events;
 create trigger audit_guard before update or delete on audit_events for each row execute function audit_is_append_only();
 `;
