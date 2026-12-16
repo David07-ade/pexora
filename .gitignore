@@ -7,3 +7,7 @@ spike/out/
 .fiber/
 .next/
 test-results/
+public/fiber-node.js
+next-env.d.ts
+.data/
+tsconfig.tsbuildinfo

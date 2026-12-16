@@ -1,0 +1,2 @@
+import { getDb } from "@/lib/db"; import { fail, json } from "@/lib/http"; import { submitReceipt } from "@/lib/receipts";
+export async function POST(req: Request) { try { const b = await req.json().catch(() => null); if (!b?.receipt || typeof b.signature !== "string") return json({ message: "Send receipt and signature." }, 400); const r = await submitReceipt(await getDb(), b.receipt, b.signature); return json(r, r.ok ? 201 : 422); } catch (e) { return fail(e); } }

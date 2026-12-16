@@ -50,9 +50,9 @@ export async function requestPayment(db: Db, agentId: string, ask: Ask, now = ne
 const NEXT: Record<string, string[]> = { waiting: ["queued", "blocked"], queued: ["sending"], sending: ["inflight", "success", "failed"], inflight: ["success", "failed"] };
 export type Report = { paymentHash?: string; fee?: bigint; failure?: string };
 /** Moves a payment forward. Repeats and late reports are ignored, so a final state can never change. */
-export async function advance(db: Db, paymentId: string, to: string, r: Report = {}) {
+export async function advance(db: Db, paymentId: string, to: string, r: Report = {}, workspaceId?: string) {
   return db.transaction(async (tx) => {
-    const p = (await tx.query("select * from payments where id=$1 for update", [paymentId])).rows[0];
+    const p = (await tx.query("select p.* from payments p join agents a on a.id=p.agent_id where p.id=$1 and ($2::text is null or a.workspace_id=$2) for update of p", [paymentId, workspaceId ?? null])).rows[0];
     if (!p) throw new AskError("unknown_payment", "No such payment.");
     if (!NEXT[p.status]?.includes(to)) return { payment: p, changed: false };
     if (r.fee !== undefined && r.fee > BigInt(p.max_fee)) throw new AskError("fee_too_high", "The reported fee is above what was allowed.");

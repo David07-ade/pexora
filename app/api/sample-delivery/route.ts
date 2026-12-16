@@ -1,0 +1,5 @@
+import { createHash, randomUUID } from "node:crypto"; import { json, owner } from "@/lib/http"; import { signReceipt, submitReceipt } from "@/lib/receipts";
+// The sample shop is ours: it "delivers" a small file and signs for it. Real providers post to /api/v1/receipts.
+export const POST = (req: Request) => owner(async (db, w) => { const b = await req.json(); const p = (await db.query("select p.*, v.sample_key from payments p join providers v on v.id=p.provider_id where p.id=$1 and v.workspace_id=$2", [String(b.paymentId), w])).rows[0]; if (!p?.sample_key || !p.payment_hash) return json({ message: "Not found." }, 404);
+  const file = `pair,price\nCKB/USD,sample\nfor,${p.task_id}\n`; const r = { receipt_id: randomUUID(), task_id: p.task_id, provider_id: p.provider_id, payment_hash: p.payment_hash, service: "Sample dataset", output_hash: "0x" + createHash("sha256").update(file).digest("hex"), delivered_at: new Date().toISOString() };
+  const sig = signReceipt(r, p.sample_key); return json(await submitReceipt(db, r, b.forge === true ? Buffer.alloc(64).toString("base64") : sig)); });

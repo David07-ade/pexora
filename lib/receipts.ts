@@ -3,13 +3,13 @@ import { createPublicKey, createPrivateKey, sign as edSign, verify as edVerify }
 import { audit } from "./guard.ts"; import type { Db } from "./schema.ts";
 export type Receipt = { receipt_id: string; task_id: string; provider_id: string; payment_hash: string; service: string; output_hash: string; delivered_at: string };
 const FIELDS = ["receipt_id", "task_id", "provider_id", "payment_hash", "service", "output_hash", "delivered_at"] as const;
-const bytes = (r: Receipt) => Buffer.from("agentpay-receipt-v1\n" + JSON.stringify(FIELDS.map((k) => [k, r[k]])));
+const bytes = (r: Receipt) => Buffer.from("pexora-receipt-v1\n" + JSON.stringify(FIELDS.map((k) => [k, r[k]])));
 export const signReceipt = (r: Receipt, privatePem: string) => edSign(null, bytes(r), createPrivateKey(privatePem)).toString("base64");
 export async function submitReceipt(db: Db, r: Receipt, signature: string) {
   return db.transaction(async (tx) => {
     const bad = async (reason: string, p?: any) => { await audit(tx, "receipt.rejected", { reason, receipt_id: String(r.receipt_id).slice(0, 80) }, p?.task_id, p?.id); return { ok: false as const, reason }; };
     if (FIELDS.some((k) => typeof r[k] !== "string" || !r[k] || r[k].length > 200)) return bad("The receipt is missing a field.");
-    const p = (await tx.query("select * from payments where payment_hash=$1 for update", [r.payment_hash])).rows[0];
+    const p = (await tx.query("select * from payments where payment_hash=$1 and status <> 'failed' for update", [r.payment_hash])).rows[0];
     if (!p) return bad("No payment matches this receipt.");
     if (p.task_id !== r.task_id) return bad("The receipt is for a different task.", p);
     if (p.provider_id !== r.provider_id) return bad("The receipt is from a different provider.", p);

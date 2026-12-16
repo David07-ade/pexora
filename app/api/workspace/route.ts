@@ -1,0 +1,2 @@
+import { cookies } from "next/headers"; import { getDb } from "@/lib/db"; import { COOKIE, fail, json } from "@/lib/http"; import { createWorkspace } from "@/lib/workspace";
+export async function POST() { try { const { ownerKey, agentKey } = await createWorkspace(await getDb()); (await cookies()).set(COOKIE, ownerKey, { httpOnly: true, sameSite: "strict", secure: process.env.NODE_ENV === "production", path: "/", maxAge: 60 * 60 * 24 * 60 }); return json({ agentKey }, 201); } catch (e) { return fail(e); } }
