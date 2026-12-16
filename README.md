@@ -1,0 +1,102 @@
+# Pexora
+
+**Give your AI agent an allowance, not your wallet.**
+
+Live: https://pexora-app.vercel.app (free test coins, nothing to install, about two minutes to set up)
+
+AI agents can now buy data, tools and answers by themselves. Today that usually means handing over a wallet or a card and hoping. With Pexora you set what the agent can spend, approve the big payments, and see signed proof of what you paid for. Payments travel over [Fiber Network](https://www.fiber.world) on Nervos CKB.
+
+## What you can do
+
+- **Set limits:** a total allowance, the most it can pay at once, which shops it may use, and when it all expires. Pause it any time.
+- **Approve big payments:** anything over your line waits for your yes.
+- **See the full story:** every payment has a timeline, and failures are explained in plain words.
+- **Never pay a bill twice:** the same request or the same bill returns the first payment.
+- **Know if it arrived:** "paid" and "delivered" are shown separately, and each delivery needs a receipt the shop has signed.
+
+## How it works
+
+```mermaid
+sequenceDiagram
+    participant A as AI agent
+    participant P as Pexora
+    participant W as Your wallet in your browser
+    participant F as Fiber Network
+    participant S as Shop
+    A->>S: Asks for a bill
+    S-->>A: Fiber invoice
+    A->>P: May I pay this?
+    P->>P: Checks limits, shop, budget and duplicates, then sets the money aside
+    Note over P,W: Over your line? It waits for your approval
+    W->>P: Picks up the approved payment
+    W->>F: Pays the invoice
+    F->>S: Payment arrives through a public node
+    W->>P: Reports the result and the fee
+    S->>P: Signed receipt for that exact payment
+```
+
+**The agent can only ask.** Its key reaches one endpoint. It can't approve, pay, change a limit, or see your wallet.
+
+**We never hold your money.** Your Fiber node runs inside your browser tab with the official `@nervosnetwork/fiber-js`. Keys stay in your browser.
+
+**Money and delivery are two separate facts.** A payment can succeed while nothing arrives, and Pexora shows that instead of one "completed" tick.
+
+## Why Fiber
+
+Agents buy small things often. Our first real payment moved 2 CKB in 2.0 seconds for a fee of 0.01 CKB, with no blockchain transaction per purchase. Fiber also gives us one payment per invoice, routing through nodes we don't control, and a full node that runs in a browser, which is what lets this work without us holding funds.
+
+| Fiber feature | What Pexora uses it for |
+| --- | --- |
+| Browser node (fiber-js 0.10.1) | The owner's wallet, with no install and no custody |
+| Invoices and payment hashes | Tie each approval and each receipt to one exact payment |
+| Trampoline routing through a public node | Pay a shop you have no channel with |
+| Payment states and errors | Plain-language tracking, and no retry until Fiber says it failed |
+| `dry_run` payments | Show "Ready" only when a route really works |
+
+## What is real, and what is a sample
+
+| Real | Sample |
+| --- | --- |
+| Every payment, channel and fee, on Fiber testnet | The shop. It's ours, runs in your tab, and delivers a small made-up file |
+| The spending rules, approvals, duplicate protection and history | The agent. You play it with four buttons that use the real agent endpoint |
+| Receipt signatures (Ed25519) and their checks | The coins. They're free test coins with no value |
+
+**Known limits**
+- Payments wait while the tab is closed.
+- A signed receipt proves the shop says it delivered, not that the work was good.
+- Test keys are stored in the browser's local storage. Real money would need an external wallet to fund the channel, which Fiber supports.
+
+## For a real agent
+
+```bash
+curl https://pexora-app.vercel.app/api/v1/payments \
+  -H "Authorization: Bearer $PEXORA_AGENT_KEY" -H "content-type: application/json" \
+  -d '{"task_id":"…","provider_id":"…","amount":"2","invoice":"fibt…","idempotency_key":"order-42"}'
+```
+
+The answer is `approved`, `needs_approval` or `rejected`, always with a reason. Check on it with `GET /api/v1/payments?id=…`. Shops send signed receipts to `POST /api/v1/receipts`.
+
+## Run it
+
+You need Node 22 or newer.
+
+```bash
+npm install
+npm run dev        # http://localhost:4320, with a built-in database
+npm test           # 13 tests of the rules, the payment states and the receipts
+```
+
+Set `DATABASE_URL` to use a hosted Postgres.
+
+## How we tested it
+
+- **13 automated tests** cover limits, races, duplicates, approvals, final states, forged receipts and separate owners.
+- **On the hosted database:** 20 requests at once for a budget that fits 6, and exactly 6 were approved. 10 copies of one request made one payment.
+- **On Fiber testnet:** `live.mjs` runs the whole journey as a new visitor, on the live site, with real payments.
+- **Crash test:** `crash.mjs` kills the browser at six moments during a payment. All six finished on reopening, were paid once, and got their receipt.
+
+That last one found a real bug: closing the tab while a payment is settling can jam a Fiber channel for good. The wallet now waits for settlement and replaces a jammed channel by itself.
+
+## Built with
+
+Next.js, React, TypeScript, Postgres, `@nervosnetwork/fiber-js`, `@ckb-ccc/core`. The rules live in [`lib/guard.ts`](lib/guard.ts), receipts in [`lib/receipts.ts`](lib/receipts.ts), and the wallet in [`wallet/node.js`](wallet/node.js).

@@ -11,3 +11,6 @@ public/fiber-node.js
 next-env.d.ts
 .data/
 tsconfig.tsbuildinfo
+
+.vercel
+.env*
