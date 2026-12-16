@@ -35,6 +35,7 @@ export async function openWallet(role, { onStage = () => {}, fund }) {
     pay: async (invoice, maxFee) => { await connect(); await f.sendPayment({ invoice, trampoline_hops: [PEER.pubkey], max_fee_amount: num(maxFee) }).catch((e) => { if (!/already exists/i.test(e.message)) throw e; }); },
     look: async (hash) => { const p = await f.getPayment({ payment_hash: hash }); return { status: p.status, fee: BigInt(p.fee ?? 0), failure: p.failed_error ?? null }; },
     settled: async () => { for (let i = 0; i < 60; i++) { if (!moving(await channel())) return true; await wait(250); } return false; },
+    info: async () => { const ch = await channel(); return { pubkey: (await f.nodeInfo()).pubkey, address: await signer.getRecommendedAddress(), channel: ch?.channel_id ?? null, onchain: await signer.getBalance(), peers: (await f.listPeers()).peers.length }; },
     stop: () => f.stop().catch(() => {}),
   };
 }

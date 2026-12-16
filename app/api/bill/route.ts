@@ -1,0 +1,3 @@
+import { json, owner } from "@/lib/http";
+// The sample shop's node lives in the owner's tab, so the tab writes the bill for each waiting order.
+export const POST = (req: Request) => owner(async (db, w) => { const b = await req.json(); if (!/^fibt[0-9a-z]{20,3900}$/.test(String(b.invoice))) return json({ message: "That isn't a testnet bill." }, 400); const r = await db.query("update orders o set invoice=$3 from agents a where o.id=$1 and a.id=o.agent_id and a.workspace_id=$2 and o.invoice is null returning o.id", [String(b.orderId), w, b.invoice]); return json({ ok: r.rows.length === 1 }); });

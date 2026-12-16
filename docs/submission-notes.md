@@ -40,7 +40,7 @@ The form says **"Do not submit unedited AI generated content."** These are facts
 - You can also report our own testing: 6 of 6 crash tests recovered, and 20 requests at once couldn't overspend.
 
 **11. Getting users**
-- The home page lets anyone play the agent before signing up. Then about two minutes to a working wallet.
+- The home page lets anyone play the agent straight away. There is no sign-up, and the test wallet is ready in about two minutes.
 - First users: people sharing agent projects on X, in agent builder groups, and in the CKB community.
 
 **12. Revenue**
@@ -51,7 +51,9 @@ The form says **"Do not submit unedited AI generated content."** These are facts
 
 **14. What works, what's a sample, what's next**
 - Use the "real and sample" table in the README word for word. Judges asked for this.
-- Next: fund from a normal wallet, stablecoins, a connector so Claude and other agents can use it directly, and real shops.
+- Works now: several agents with their own limits, approvals, a sample shop with six items, payment history with search and export, a permanent activity record, and a connector (MCP) so an assistant like Claude can shop within its allowance.
+- Our automated test plays the assistant through that connector: it ordered, paid and got its file, and was refused when it overspent or paid twice. Only say you used Claude itself once you have tried it.
+- Next: fund from a normal wallet, stablecoins, and real shops.
 
 **15. Risks**
 - Safety: test keys sit in the browser. A stolen agent key can only ask, within your limits.

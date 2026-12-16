@@ -1,8 +1,4 @@
-import { getDb } from "@/lib/db"; import { fail, json, toShannons } from "@/lib/http"; import { requestPayment } from "@/lib/guard"; import { agentOf } from "@/lib/workspace";
-const pub = (p: any) => ({ id: p.id, status: p.status, decision: p.decision, reason: p.reason, payment_hash: p.payment_hash, failure: p.failure });
-const who = async (req: Request) => { const db = await getDb(); return { db, agent: await agentOf(db, req.headers.get("authorization")?.replace(/^Bearer /, "")) }; };
-// The only door an agent has. It can ask; it can't approve, pay or change a limit.
-export async function POST(req: Request) { try { const { db, agent } = await who(req); if (!agent) return json({ error: "unauthorized", message: "Unknown agent key." }, 401); const b = await req.json().catch(() => null); const amount = toShannons(b?.amount); const s = (v: unknown, n: number) => typeof v === "string" && v.length > 0 && v.length <= n;
-  if (amount === null || !s(b.task_id, 64) || !s(b.provider_id, 64) || !s(b.invoice, 4000) || !s(b.idempotency_key, 120)) return json({ error: "bad_request", message: "Send task_id, provider_id, amount, invoice and idempotency_key." }, 400);
-  const r = await requestPayment(db, agent.id, { taskId: b.task_id, providerId: b.provider_id, amount, invoice: b.invoice, idempotencyKey: b.idempotency_key }); return json({ ...pub(r.payment), duplicate: r.duplicate }, r.duplicate ? 200 : 201); } catch (e) { return fail(e); } }
-export async function GET(req: Request) { try { const { db, agent } = await who(req); if (!agent) return json({ error: "unauthorized" }, 401); const p = (await db.query("select * from payments where id=$1 and agent_id=$2", [new URL(req.url).searchParams.get("id"), agent.id])).rows[0]; return p ? json(pub(p)) : json({ error: "not_found" }, 404); } catch (e) { return fail(e); } }
+import { agent, json } from "@/lib/http"; import { getPayment, pay } from "@/lib/agent-api";
+// The only door to money an agent has. It can ask; it can't approve, pay or change a limit.
+export const POST = (req: Request) => agent(req, async (db, a) => { const r = await pay(db, a, await req.json().catch(() => null)); return json(r, r.duplicate ? 200 : 201); });
+export const GET = (req: Request) => agent(req, async (db, a) => json(await getPayment(db, a, new URL(req.url).searchParams.get("id") ?? "")));

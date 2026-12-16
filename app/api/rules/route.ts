@@ -1,3 +1,0 @@
-import { json, owner, toShannons } from "@/lib/http"; import { setRules } from "@/lib/workspace";
-export const POST = (req: Request) => owner(async (db, w) => { const b = await req.json(); const m = toShannons(b.maxPayment), a = toShannons(b.approvalAbove), t = toShannons(b.budget); if (m === null || a === null || t === null) return json({ message: "Use plain numbers, like 5 or 2.5." }, 400);
-  try { await setRules(db, w, String(b.agentId), { maxPayment: m, approvalAbove: a, budget: t, taskId: String(b.taskId), active: !!b.active, days: Math.trunc(Number(b.days)) }); return json({ ok: true }); } catch (e) { return json({ message: e instanceof Error && e.message.endsWith(".") ? e.message : "Couldn't save those limits." }, 400); } });

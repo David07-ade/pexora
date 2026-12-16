@@ -12,6 +12,9 @@ AI agents can now buy data, tools and answers by themselves. Today that usually 
 - **Approve big payments:** anything over your line waits for your yes.
 - **See the full story:** every payment has a timeline, and failures are explained in plain words.
 - **Never pay a bill twice:** the same request or the same bill returns the first payment.
+- **Run several agents:** each has its own allowance, limits, shops and key.
+- **Look back:** charts, search, filters, a CSV export, and a permanent activity record.
+- **Connect a real assistant:** one line lets Claude, or your own code, shop with an allowance.
 - **Know if it arrived:** "paid" and "delivered" are shown separately, and each delivery needs a receipt the shop has signed.
 
 ## How it works
@@ -57,8 +60,8 @@ Agents buy small things often. Our first real payment moved 2 CKB in 2.0 seconds
 
 | Real | Sample |
 | --- | --- |
-| Every payment, channel and fee, on Fiber testnet | The shop. It's ours, runs in your tab, and delivers a small made-up file |
-| The spending rules, approvals, duplicate protection and history | The agent. You play it with four buttons that use the real agent endpoint |
+| Every payment, channel and fee, on Fiber testnet | The shop. It's ours, runs in your tab, and delivers small made-up files. The receipt signs the exact file you can open |
+| The spending rules, approvals, duplicate protection and history | The first two agents. You can play them yourself, or connect a real assistant, which uses exactly the same endpoints |
 | Receipt signatures (Ed25519) and their checks | The coins. They're free test coins with no value |
 
 **Known limits**
@@ -68,13 +71,23 @@ Agents buy small things often. Our first real payment moved 2 CKB in 2.0 seconds
 
 ## For a real agent
 
+Pexora has a [Model Context Protocol](https://modelcontextprotocol.io) connector. Copy your line from the Connect page:
+
 ```bash
-curl https://pexora-app.vercel.app/api/v1/payments \
-  -H "Authorization: Bearer $PEXORA_AGENT_KEY" -H "content-type: application/json" \
-  -d '{"task_id":"…","provider_id":"…","amount":"2","invoice":"fibt…","idempotency_key":"order-42"}'
+claude mcp add --transport http pexora https://pexora-app.vercel.app/api/mcp --header "Authorization: Bearer $PEXORA_AGENT_KEY"
 ```
 
-The answer is `approved`, `needs_approval` or `rejected`, always with a reason. Check on it with `GET /api/v1/payments?id=…`. Shops send signed receipts to `POST /api/v1/receipts`.
+It gets five tools: `get_allowance`, `list_items`, `order_item`, `pay_bill` and `check_payment`. There is no tool to approve a payment or change a limit.
+
+The same actions are available as a plain API:
+
+| Request | What it does |
+| --- | --- |
+| `GET /api/v1/me` | What this agent may still spend, and its limits |
+| `POST /api/v1/orders` | Order an item from the sample shop and get the bill |
+| `POST /api/v1/payments` | Ask to pay a bill: `approved`, `needs_approval` or `rejected`, always with a reason |
+| `GET /api/v1/payments?id=…` | What happened to the payment, and whether it was delivered |
+| `POST /api/v1/receipts` | For shops: send a signed receipt |
 
 ## Run it
 
@@ -83,16 +96,16 @@ You need Node 22 or newer.
 ```bash
 npm install
 npm run dev        # http://localhost:4320, with a built-in database
-npm test           # 13 tests of the rules, the payment states and the receipts
+npm test           # 19 tests of the rules, payments, receipts, agents and shops
 ```
 
 Set `DATABASE_URL` to use a hosted Postgres.
 
 ## How we tested it
 
-- **13 automated tests** cover limits, races, duplicates, approvals, final states, forged receipts and separate owners.
+- **19 automated tests** cover limits, races, duplicates, approvals, final states, forged receipts, separate owners, keys and shops.
 - **On the hosted database:** 20 requests at once for a budget that fits 6, and exactly 6 were approved. 10 copies of one request made one payment.
-- **On Fiber testnet:** `live.mjs` runs the whole journey as a new visitor, on the live site, with real payments.
+- **On Fiber testnet:** `live.mjs` runs the whole product as a new visitor with real payments, including an assistant that shops through the connector, is stopped from paying twice, and is stopped from overspending.
 - **Crash test:** `crash.mjs` kills the browser at six moments during a payment. All six finished on reopening, were paid once, and got their receipt.
 
 That last one found a real bug: closing the tab while a payment is settling can jam a Fiber channel for good. The wallet now waits for settlement and replaces a jammed channel by itself.
