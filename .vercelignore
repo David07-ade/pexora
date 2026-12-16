@@ -1,0 +1,7 @@
+spike
+.data
+.env*
+.next
+*.mjs
+!next.config.mjs
+test
