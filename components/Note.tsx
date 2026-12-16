@@ -9,7 +9,7 @@ export default function Note({ left, total, name, serial, stamp }: { left: strin
   return <div className="note" role="img" aria-label={`${left} of ${total} CKB left for ${name}`}>
     <svg viewBox="0 0 640 300" aria-hidden><g className="n-wave" fill="none" stroke="currentColor" strokeWidth=".7">{waves.map((d, i) => <path key={i} d={d} opacity={0.2 + (i % 5) * 0.07} />)}</g><g className="n-rose" transform="translate(508 176)"><Rosette r={88} petals={9 + (n % 6)} rings={16} /></g><g className="n-rose2" transform="translate(44 256)"><Rosette r={70} petals={7 + (n % 5)} rings={7} /></g></svg>
     <span className="n-serial">{serial}</span><span className="n-name">{name}</span>
-    <strong className="n-left">{left}</strong><span className="n-unit">CKB left of {total}</span>
+    <strong className={"n-left" + (left.length > 3 ? " long" : "")}>{left}</strong><span className="n-unit">CKB left of {total}</span>
     {stamp && <b key={stamp.text + left + serial} className={"stamp " + stamp.tone}>{stamp.text}</b>}
   </div>;
 }
