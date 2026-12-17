@@ -105,6 +105,7 @@ Set `DATABASE_URL` to use a hosted Postgres.
 
 - **21 automated tests** cover limits, races, duplicates, approvals, final states, forged receipts, separate owners, keys and shops.
 - **On the hosted database:** 20 requests at once for a budget that fits 6, and exactly 6 were approved. 10 copies of one request made one payment.
+- **Ten servers starting at once:** `test/cold.mjs` sends those 20 requests through ten fresh servers. It found a deadlock in our setup step on the live site, which is fixed: 6 approved, 14 refused, no errors.
 - **On Fiber testnet:** `live.mjs` runs the whole product as a new visitor with real payments, including an assistant that shops through the connector, is stopped from paying twice, and is stopped from overspending.
 - **Crash test:** `crash.mjs` kills the browser at six moments during a payment. Nothing was ever paid twice or left stuck, and the next payment always worked. In the first run all six were paid once. In the latest, five were paid once and Fiber gave up on one, whose money stayed in the wallet.
 
