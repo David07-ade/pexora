@@ -13,6 +13,7 @@ create table if not exists orders (id text primary key, agent_id text not null r
 alter table agents add column if not exists created_at timestamptz not null default now();
 alter table agents add column if not exists role text not null default '';
 create table if not exists starter_wallets (id text primary key, body text, workspace_id text, made_at timestamptz not null default now(), taken_at timestamptz);
+create table if not exists wallet_troubles (id bigserial primary key, workspace_id text not null, detail jsonb not null, at timestamptz not null default now());
 create index if not exists starter_by_workspace on starter_wallets (workspace_id);
 create table if not exists audit_events (seq bigserial primary key, task_id text, payment_id text, kind text not null, detail jsonb not null, at timestamptz not null default now());
 create or replace function audit_is_append_only() returns trigger language plpgsql set search_path = '' as $$ begin raise exception 'audit_events is append-only'; end $$;

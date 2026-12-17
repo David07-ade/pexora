@@ -67,6 +67,7 @@ export async function advance(db: Db, paymentId: string, to: string, r: Report =
 /** Plain-language failure. "Safe to retry" is only ever said when Fiber itself reported the payment as failed. */
 export function explain(raw: string) {
   const s = raw.toLowerCase();
+  if (/cancelled the bill/.test(s)) return { title: "It took too long, so it was called off", next: "The shop cancelled the bill, so it can't be paid later. Nothing was spent. You can buy it again." };
   if (/insufficient balance|max outbound liquidity/.test(s)) return { title: "Your channel can't send that much", next: "Add funds to your channel, or pay a smaller amount." };
   if (/no path|build route|route/.test(s)) return { title: "No route to this provider", next: "The network had no path with enough money in it. Try again in a few minutes." };
   if (/temporary.?channel.?failure/.test(s)) return { title: "A channel on the route was short of funds", next: "Fiber gave up on this payment, so it's safe to try again." };
