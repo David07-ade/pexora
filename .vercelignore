@@ -5,3 +5,4 @@ spike
 *.mjs
 !next.config.mjs
 test
+!wallet/build.mjs
