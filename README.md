@@ -79,6 +79,8 @@ Agents buy small things often. Our first real payment moved 2 CKB in 2.0 seconds
 
 `test/sleepy.mjs` silences the connections the way a sleeping phone does, and also kills the wallet program, then checks that the payments still finish.
 
+**A slow download has a backup.** The wallet program is 5.5 MB, and some connections to our host crawl while others are fast. If ours looks set to take over 10 seconds more, the browser also fetches the same program from the public copy of fiber-js on jsDelivr, checks its SHA-256 against the one we built with, and uses whichever finishes first (`test/crawl.mjs`).
+
 **Coming back after a killed tab.** The public node can hold a killed tab's old connection and refuse the same wallet until it lets go. If nothing is unfinished, Pexora parks that wallet and opens another, which took about 20 seconds in our tests. If a payment or a bill is unfinished, it keeps the same wallet and waits instead, which took 43 to 96 seconds. Only one tab runs the wallet at a time, and the newest one takes over. `test/return.mjs --wait` checks all of this.
 
 **A stalled payment can't hold up the next one.** If a payment to the sample shop isn't done after 40 seconds, the shop's node cancels the bill, so it can't be paid later. Only then is the payment marked as failed and its money returned to the allowance. `test/stuck.mjs` cuts the network in the middle of a payment, and `test/queue.mjs` starts with an old stuck payment in front. After a total loss of connection, the public Fiber node can take up to a minute to accept the wallet again, and a purchase made in that time can fail. It's marked as failed, nothing is spent, and it can be bought again.

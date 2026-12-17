@@ -1,4 +1,4 @@
-"use client"; import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react"; import { itemById } from "@/lib/catalogue"; import walletFile from "@/lib/wallet-file.json";
+"use client"; import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react"; import { itemById } from "@/lib/catalogue"; import { loadProgram } from "@/lib/program"; import walletFile from "@/lib/wallet-file.json";
 type Any = any; export type Tone = "go" | "stop" | "ask"; export type Wallet = { wake(fresh?: boolean): Promise<void>; balance(): Promise<{ send: bigint; receive: bigint }>; invoice(a: bigint, d: string): Promise<string>; read(i: string): Promise<{ amount: bigint; hash: string }>; pay(i: string, f: bigint): Promise<void>; look(h: string): Promise<{ status: string; fee: bigint; failure: string | null }>; settled(): Promise<boolean>; bill(h: string): Promise<string>; cancel(h: string): Promise<string>; health(): Promise<Any>; info(): Promise<Any>; stop(): void };
 const C = 100_000_000n, KEYS = "pexora-keys-by-agent", wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 export const ckb = (v: string | bigint | number) => { const n = BigInt(v), a = n < 0n ? -n : n, f = (a % C).toString().padStart(8, "0").replace(/0+$/, "").slice(0, 4); return `${n < 0n ? "-" : ""}${a / C}${f ? "." + f : ""}`; };
@@ -9,7 +9,7 @@ const keysNow = (): Record<string, string> => { try { return JSON.parse(localSto
 /** Gets the wallet program and compiles it as it arrives. A dropped connection is tried again instead of leaving the wallet closed. */
 async function getWallet() {
   for (let i = 0; ; i++) { const at = (u: string) => u + (i ? "?try=" + i : ""); // Safari remembers a failed import, so each try needs its own address
-    try { const [m, wasm] = await Promise.all([import(/* webpackIgnore: true */ at(walletFile.url)), WebAssembly.compileStreaming(fetch(at(walletFile.wasm)))]); return { ...m, wasm }; }
+    try { const [m, wasm] = await Promise.all([import(/* webpackIgnore: true */ at(walletFile.url)), loadProgram(at)]); return { ...m, wasm }; }
     catch (e) { if (i === 3) { console.error(e); throw new Error("The wallet didn't finish downloading. Check your connection, then try again."); } await wait(1200 * (i + 1)); } }
 }
 let making: Promise<Any> | null = null; // two parts of the page can ask for a first account at the same moment
