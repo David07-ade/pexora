@@ -9,7 +9,7 @@ const criteria: [string, string, string, string][] = [
   ["Market viability", "For freelancers, researchers and small shops whose agents already buy things. In a June 2026 Checkout.com survey, 30% said a spending cap would help them trust an AI to buy.", "https://www.checkout.com/newsroom/consumer-demand-for-ai-shopping-is-forming-fast-but-trust-for-agentic-commerce-is-still-catching-up", "Read the survey"],
   ["Documentation quality", "The README covers how it works, what's real, what's a sample, the limits we know about, and how to run every test.", "/#how", "Start with the map"],
   ["Practical usefulness", "One line connects Claude or your own agent, and it can shop inside an allowance straight away.", "/app/connect", "Connect an agent"],
-  ["Potential to grow", "Next come funding from an everyday wallet, stablecoins, and real shops. Shops can already send signed receipts through an open endpoint.", "/#limits", "See what's missing"] ];
+  ["Potential to grow", "Next come funding from an everyday wallet, stablecoins, and real shops. Shops can already send signed receipts through an open endpoint.", "/app/connect", "Plug in an agent"] ];
 const rules: [string, string, string][] = [
   ["A user-facing product, not infrastructure", "app/app, components/app", "Eight screens for the person whose money it is. The agent only gets a key."],
   ["Built on Fiber Network", "wallet/node.js", "Runs fiber-js in the browser, opens the channel, writes invoices, pays, and waits for settlement."],

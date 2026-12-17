@@ -6,7 +6,7 @@
     "dev": "npm run wallet && next dev -p 4320",
     "build": "npm run wallet && next build",
     "start": "next start -p 4320",
-    "wallet": "esbuild wallet/node.js --bundle --minify --format=esm --outfile=public/fiber-node.js --log-level=warning",
+    "wallet": "node wallet/build.mjs",
     "test": "node --test \"test/*.test.ts\""
   },
   "dependencies": {

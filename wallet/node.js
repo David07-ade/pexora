@@ -8,7 +8,7 @@ const moving = (ch) => BigInt(ch?.offered_tlc_balance ?? 0) + BigInt(ch?.receive
 const slot = (role) => { const g = Number(localStorage.getItem("pexora-gen-" + role) ?? 0); return g ? `${role}-${g}` : role; };
 export async function openWallet(role, { onStage = () => {}, fund }) {
   const name = slot(role);
-  if (!crossOriginIsolated) throw new Error("This browser can't run the wallet on this page. Try Chrome or Edge.");
+  if (!crossOriginIsolated) throw Object.assign(new Error("This browser can't run the wallet."), { unsupported: true });
   onStage("starting"); const local = ["localhost", "127.0.0.1"].includes(location.hostname); const keys = keysFor(name), f = new Fiber(), client = new ccc.ClientPublicTestnet(), signer = new ccc.SignerCkbPrivateKey(client, keys.ckb);
   const c = parseDocument(f.getDefaultConfig("testnet", "https://testnet.ckbapp.dev/"), { schema: "failsafe" });
   c.setIn(["fiber", "listening_addr"], "/ip4/127.0.0.1/tcp/0"); c.setIn(["fiber", "bootnode_addrs"], [PEER.address]); c.setIn(["fiber", "announce_listening_addr"], "false");
