@@ -22,6 +22,6 @@ export default function Page() {
   return <div className="pg"><Lamp /><SiteNav /><main><Attacks />
     <section className="dark"><div className="split-top"><h2>Where to look, for each criterion.</h2><p>All nine from the hackathon page, in their order. Each one links to something you can open or run.</p></div><ol className="crit">{criteria.map(([t, d, h, c]) => <li key={t}><h3>{t}</h3><p>{d}</p><a className="link" href={h}>{c}</a></li>)}</ol></section>
     <section><div className="split-top"><h2>Every rule, and the file that meets it.</h2><p>The code is the source of truth, so each requirement points at the part that does the job.</p></div><div className="ruled">{rules.map(([a, b, c]) => <div key={a}><strong>{a}</strong><code>{b}</code><p>{c}</p></div>)}</div></section>
-    <section className="dark" id="walk"><div className="split-top"><h2>Now with real payments.</h2><p>Six things to try with a real wallet. The first one takes up to three minutes, and the rest take about two in total.</p></div><Judges /></section>
+    <section className="dark" id="walk"><div className="split-top"><h2>Now with real payments.</h2><p>Six things to try with a real wallet. The wallet opens in seconds, and all six take about two minutes.</p></div><Judges /></section>
   </main><SiteFooter /></div>;
 }

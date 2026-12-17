@@ -37,10 +37,10 @@ The form says **"Do not submit unedited AI generated content."** These are facts
 
 **10. Validation: needs you, today.**
 - Send https://pexora-app.vercel.app to 3 to 5 people. Ask: "What did you think it did?", "Where did you get stuck?", "Would you give an agent $10 through this?" Write down what they really say, including the bad parts. Don't invent this.
-- You can also report our own testing: we killed the browser mid-payment six times, and nothing was paid twice or lost (in the latest run five went through and one failed safely), and 20 requests at once couldn't overspend.
+- You can also report our own testing: we killed the browser mid-payment six times, and nothing was paid twice or lost (three runs: all six went through, then five with one failing safely, then all six again after we fixed how the wallet reconnects), and 20 requests at once couldn't overspend.
 
 **11. Getting users**
-- The home page lets anyone play the agent straight away. There is no sign-up, and the test wallet is ready in two to three minutes.
+- The home page lets anyone play the agent straight away. There's no sign-up, and the test wallet opens in seconds, because its channel was opened ahead of time (the README explains how).
 - First users: people sharing agent projects on X, in agent builder groups, and in the CKB community.
 
 **12. Revenue**

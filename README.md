@@ -2,7 +2,7 @@
 
 **Give your AI agent an allowance, not your wallet.**
 
-Live: https://pexora-app.vercel.app (free test coins, nothing to install, two to three minutes to set up)
+Live: https://pexora-app.vercel.app (free test coins, nothing to install, the wallet opens in seconds)
 
 AI agents can now buy data, tools and answers by themselves. Today that usually means handing over a wallet or a card and hoping. With Pexora you set what the agent can spend, approve the big payments, and see signed proof of what you paid for. Payments travel over [Fiber Network](https://www.fiber.world) on Nervos CKB.
 
@@ -40,7 +40,9 @@ sequenceDiagram
 
 **The agent can only ask.** Its key reaches one endpoint. It can't approve, pay, change a limit, or see your wallet.
 
-**We never hold your money.** Your Fiber node runs inside your browser tab with the official `@nervosnetwork/fiber-js`. Keys stay in your browser.
+**We never hold your money.** Your Fiber node runs inside your browser tab with the official `@nervosnetwork/fiber-js`. Only your browser has the keys.
+
+**The first wallet comes ready-made.** Opening a Fiber channel needs real blockchain transactions, which take two to three minutes. So visitors don't wait, we open channels on testnet ahead of time and hand each one to a new visitor, once. Our copy of its keys is wiped in the same database transaction. If none are left, or you choose "Start fresh" on the Wallet page, the wallet is made entirely in your browser instead. With real money, it would always be made by you.
 
 **Money and delivery are two separate facts.** A payment can succeed while nothing arrives, and Pexora shows that instead of one "completed" tick.
 
@@ -62,12 +64,20 @@ Agents buy small things often. Our first real payment moved 2 CKB in 2.0 seconds
 | --- | --- |
 | Every payment, channel and fee, on Fiber testnet | The shop. It's ours, runs in your tab, and delivers small made-up files. The receipt signs the exact file you can open |
 | The spending rules, approvals, duplicate protection and history | The first three agents. You can play them yourself, or connect a real assistant, which uses exactly the same endpoints |
-| Receipt signatures (Ed25519) and their checks | The coins. They're free test coins with no value |
+| Receipt signatures (Ed25519) and their checks | The coins. They're free test coins with no value, and your first channel was opened by us ahead of time |
 
 **Known limits**
 - Payments wait while the tab is closed.
 - A signed receipt proves the shop says it delivered, not that the work was good.
 - Test keys are stored in the browser's local storage. Real money would need an external wallet to fund the channel, which Fiber supports.
+
+## Fixes we made to the Fiber library
+
+`wallet/build.mjs` changes `@nervosnetwork/fiber-js` 0.10.1 while it bundles it:
+- **Missed disconnects.** If a connection closes while the node is waiting for a message, the waiting read is never told, so the node believes it's still connected. On phones this left payments sending forever. We wake the reader, and the wallet reconnects.
+- **Loading.** The 12 MB program is served as a real `.wasm` file and compiled once for both nodes, instead of being unpacked from text by each one.
+
+`test/sleepy.mjs` silences the connections the way a sleeping phone does, and also kills the wallet program, then checks that the payments still finish.
 
 ## For a real agent
 
@@ -96,7 +106,7 @@ You need Node 22 or newer.
 ```bash
 npm install
 npm run dev        # http://localhost:4320, with a built-in database
-npm test           # 21 tests of the rules, payments, receipts, agents and shops
+npm test           # 22 tests of the rules, payments, receipts, agents and shops
 ```
 
 Set `DATABASE_URL` to use a hosted Postgres.
@@ -107,7 +117,7 @@ Set `DATABASE_URL` to use a hosted Postgres.
 - **On the hosted database:** 20 requests at once for a budget that fits 6, and exactly 6 were approved. 10 copies of one request made one payment.
 - **Ten servers starting at once:** `test/cold.mjs` sends those 20 requests through ten fresh servers. It found a deadlock in our setup step on the live site, which is fixed: 6 approved, 14 refused, no errors.
 - **On Fiber testnet:** `live.mjs` runs the whole product as a new visitor with real payments, including an assistant that shops through the connector, is stopped from paying twice, and is stopped from overspending.
-- **Crash test:** `crash.mjs` kills the browser at six moments during a payment. Nothing was ever paid twice or left stuck, and the next payment always worked. In the first run all six were paid once. In the latest, five were paid once and Fiber gave up on one, whose money stayed in the wallet.
+- **Crash test:** `crash.mjs` kills the browser at six moments during a payment. Nothing was ever paid twice or left stuck, and the next payment always worked. In the first run all six were paid once. In the second, shown on the Proof page, five were paid once and Fiber gave up on one, whose money stayed in the wallet. In the third, after the connection fix, all six were paid once.
 
 That last one found a real bug: closing the tab while a payment is settling can jam a Fiber channel for good. The wallet now waits for settlement and replaces a jammed channel by itself.
 
