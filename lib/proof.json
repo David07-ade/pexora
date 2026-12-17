@@ -1,0 +1,22 @@
+{
+ "item": "dataset",
+ "amount": "200000000",
+ "fee": "1000000",
+ "paymentHash": "0x06b826857817b59a7fb812b253fbbcda803acc38aabb4775765279434c63c7a3",
+ "seconds": 4.231,
+ "receipt": {
+  "receipt_id": "61aeec85-b9c5-464e-b98b-51f39238a5f0",
+  "task_id": "a4aede44-9480-4452-bc2c-183bd414f9ab",
+  "provider_id": "325e180c-6644-4e5f-a082-84254bbfeff8",
+  "payment_hash": "0x06b826857817b59a7fb812b253fbbcda803acc38aabb4775765279434c63c7a3",
+  "service": "Market dataset",
+  "output_hash": "0x417c6109251774eba1f670299d297da3502e6b6480bc0fbe021cd1be6e80801a",
+  "delivered_at": "2026-12-16T23:46:08.899Z"
+ },
+ "signature": "9Lib9v7ZZxuwJew7LsyJ43vzkN0UPJPXw3DLoJGlyT8HgreOZpkJf1nPdRpC/ZLtBtABe11uBZEgVnsgqgMgDA==",
+ "publicKey": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAkMm4L2+9UDtxnBW7nWq4uyu5jVOBb8Lj7n0T+AaDzr8=\n-----END PUBLIC KEY-----\n",
+ "file": {
+  "name": "dataset.csv",
+  "text": "Sample file from the Pexora sample shop. The contents are made up.\nOrder 86875940-1c39-4c8f-b786-5d58c39f76a7\n\nday,price\n1,43.48\n2,43.40\n3,44.40\n4,43.68\n5,42.72\n6,47.40\n7,48.64\n8,47.64\n9,42.80\n10,44.48\n11,47.48\n12,48.00\n13,44.84\n14,41.84\n15,48.40\n16,43.72\n17,41.96\n18,48.16\n19,46.24\n20,43.60\n21,44.40\n22,46.92\n23,42.96\n24,41.60\n25,41.04\n26,44.20\n27,46.08\n28,46.64\n29,48.80\n30,47.20\n"
+ }
+}

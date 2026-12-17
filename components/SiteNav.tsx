@@ -1,0 +1,9 @@
+"use client"; import { useEffect, useState } from "react"; import { Rosette } from "./Note";
+const LINKS: [string, string][] = [["how", "How it works"], ["proof", "Proof"], ["judges", "Judges"], ["compare", "Compare"], ["faq", "Questions"]];
+export default function SiteNav() {
+  const [on, setOn] = useState(""), [open, setOpen] = useState(false);
+  useEffect(() => { const o = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) setOn(e.target.id); }), { rootMargin: "-45% 0px -50% 0px" }); document.querySelectorAll("main>section").forEach((e) => o.observe(e)); return () => o.disconnect(); }, []);
+  useEffect(() => { if (!open) return; const k = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false); addEventListener("keydown", k); return () => removeEventListener("keydown", k); }, [open]);
+  return <header className={open ? "top sticky open" : "top sticky"}><a href="/" className="brand"><svg viewBox="-30 -30 60 60" aria-hidden><Rosette r={24} petals={8} rings={4} /></svg>Pexora</a>
+    <nav id="site-menu" aria-label="Main">{LINKS.map(([h, t]) => <a key={h} href={"#" + h} aria-current={on === h ? "true" : undefined} onClick={() => setOpen(false)}>{t}</a>)}</nav><div className="top-end"><a className="btn small" href="/app">Open Pexora</a><button className="menu-btn" aria-expanded={open} aria-controls="site-menu" onClick={() => setOpen(!open)}><i />{open ? "Close" : "Menu"}</button></div></header>;
+}

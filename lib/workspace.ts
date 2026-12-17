@@ -2,11 +2,11 @@ import { createHash, createPublicKey, generateKeyPairSync, randomBytes, randomUU
 import { AskError, audit, explain } from "./guard.ts"; import type { Db, Q } from "./schema.ts";
 export const hash = (s: string) => createHash("sha256").update(s).digest("hex");
 const C = 100_000_000n; const token = (p: string) => p + randomBytes(24).toString("base64url");
-const SAMPLES = [{ name: "Research agent", role: "Buys data and reports", budget: 20n * C, maxPayment: 5n * C, approvalAbove: 3n * C }, { name: "Support agent", role: "Pays for translations", budget: 10n * C, maxPayment: 2n * C, approvalAbove: 2n * C }];
+const SAMPLES = [{ name: "Research agent", role: "Buys data and reports", budget: 20n * C, maxPayment: 5n * C, approvalAbove: 3n * C }, { name: "Support agent", role: "Pays for translations", budget: 10n * C, maxPayment: 2n * C, approvalAbove: 2n * C }, { name: "News agent", role: "Reads the headlines for you", budget: 15n * C, maxPayment: 3n * C, approvalAbove: 2n * C }];
 export type AgentIn = { name: string; role: string; budget: bigint; maxPayment: bigint; approvalAbove: bigint; shops: string[]; days: number };
 const check = (r: AgentIn) => { if (!r.name.trim() || r.name.length > 40 || r.role.length > 80) throw new AskError("bad_rules", "Give the agent a name of up to 40 letters."); if (r.maxPayment <= 0n || r.approvalAbove < 0n || r.budget < 0n || !(Number.isInteger(r.days) && r.days > 0 && r.days <= 365)) throw new AskError("bad_rules", "Those limits aren't valid."); };
 async function addAgent(tx: Q, w: string, r: AgentIn & { id: string; key: string }) {
-  check(r); const t = randomUUID(); await tx.query("insert into agents (id,workspace_id,name,role,key_hash) values ($1,$2,$3,$4,$5)", [r.id, w, r.name.trim(), r.role.trim(), hash(r.key)]);
+  check(r); const t = randomUUID(); await tx.query("insert into agents (id,workspace_id,name,role,key_hash,created_at) values ($1,$2,$3,$4,$5,clock_timestamp())", [r.id, w, r.name.trim(), r.role.trim(), hash(r.key)]);
   const shops = (await tx.query("select id from providers where workspace_id=$1 and id = any($2)", [w, r.shops])).rows.map((x) => x.id);
   await tx.query("insert into policies values ($1,$2,$3,$4,now() + make_interval(days => $5))", [r.id, r.maxPayment, r.approvalAbove, shops, r.days]); await tx.query("insert into tasks (id,agent_id,title,budget) values ($1,$2,$3,$4)", [t, r.id, r.name.trim(), r.budget]);
   await audit(tx, "allowance.created", { budget: r.budget, agent: r.name.trim() }, t);
@@ -23,6 +23,8 @@ export async function createWorkspace(db: Db) {
   });
   return { ownerKey, keys };
 }
+/** Gives a workspace from an earlier version the sample agents it's missing. */
+export async function addSamples(db: Db, w: string) { const keys: Record<string, string> = {}; await db.transaction(async (tx) => { await tx.query("select 1 from workspaces where id=$1 for update", [w]); const have = (await tx.query("select name from agents where workspace_id=$1", [w])).rows.map((a) => a.name); if (have.length >= SAMPLES.length) return; const shop = (await tx.query("select id from providers where workspace_id=$1 and sample_key is not null limit 1", [w])).rows[0]?.id; for (const s of SAMPLES.filter((s) => !have.includes(s.name))) { const id = randomUUID(), key = token("pex_"); await addAgent(tx, w, { id, key, ...s, shops: shop ? [shop] : [], days: 7 }); keys[id] = key; } }); return keys; }
 export const ownerOf = async (db: Db, key?: string) => (key ? (await db.query("select id from workspaces where key_hash=$1", [hash(key)])).rows[0]?.id as string | undefined : undefined);
 export const agentOf = async (db: Db, key?: string) => (key ? (await db.query("select * from agents where key_hash=$1", [hash(key)])).rows[0] : undefined);
 export async function state(db: Db, w: string) {

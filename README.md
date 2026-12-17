@@ -2,7 +2,7 @@
 
 **Give your AI agent an allowance, not your wallet.**
 
-Live: https://pexora-app.vercel.app (free test coins, nothing to install, about two minutes to set up)
+Live: https://pexora-app.vercel.app (free test coins, nothing to install, two to three minutes to set up)
 
 AI agents can now buy data, tools and answers by themselves. Today that usually means handing over a wallet or a card and hoping. With Pexora you set what the agent can spend, approve the big payments, and see signed proof of what you paid for. Payments travel over [Fiber Network](https://www.fiber.world) on Nervos CKB.
 
@@ -61,7 +61,7 @@ Agents buy small things often. Our first real payment moved 2 CKB in 2.0 seconds
 | Real | Sample |
 | --- | --- |
 | Every payment, channel and fee, on Fiber testnet | The shop. It's ours, runs in your tab, and delivers small made-up files. The receipt signs the exact file you can open |
-| The spending rules, approvals, duplicate protection and history | The first two agents. You can play them yourself, or connect a real assistant, which uses exactly the same endpoints |
+| The spending rules, approvals, duplicate protection and history | The first three agents. You can play them yourself, or connect a real assistant, which uses exactly the same endpoints |
 | Receipt signatures (Ed25519) and their checks | The coins. They're free test coins with no value |
 
 **Known limits**
@@ -96,19 +96,21 @@ You need Node 22 or newer.
 ```bash
 npm install
 npm run dev        # http://localhost:4320, with a built-in database
-npm test           # 19 tests of the rules, payments, receipts, agents and shops
+npm test           # 20 tests of the rules, payments, receipts, agents and shops
 ```
 
 Set `DATABASE_URL` to use a hosted Postgres.
 
 ## How we tested it
 
-- **19 automated tests** cover limits, races, duplicates, approvals, final states, forged receipts, separate owners, keys and shops.
+- **20 automated tests** cover limits, races, duplicates, approvals, final states, forged receipts, separate owners, keys and shops.
 - **On the hosted database:** 20 requests at once for a budget that fits 6, and exactly 6 were approved. 10 copies of one request made one payment.
 - **On Fiber testnet:** `live.mjs` runs the whole product as a new visitor with real payments, including an assistant that shops through the connector, is stopped from paying twice, and is stopped from overspending.
 - **Crash test:** `crash.mjs` kills the browser at six moments during a payment. All six finished on reopening, were paid once, and got their receipt.
 
 That last one found a real bug: closing the tab while a payment is settling can jam a Fiber channel for good. The wallet now waits for settlement and replaces a jammed channel by itself.
+
+You can check one of our real receipts in your own browser in the Proof section of the [home page](https://pexora-app.vercel.app/#proof).
 
 ## Built with
 

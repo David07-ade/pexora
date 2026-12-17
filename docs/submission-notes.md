@@ -40,7 +40,7 @@ The form says **"Do not submit unedited AI generated content."** These are facts
 - You can also report our own testing: 6 of 6 crash tests recovered, and 20 requests at once couldn't overspend.
 
 **11. Getting users**
-- The home page lets anyone play the agent straight away. There is no sign-up, and the test wallet is ready in about two minutes.
+- The home page lets anyone play the agent straight away. There is no sign-up, and the test wallet is ready in two to three minutes.
 - First users: people sharing agent projects on X, in agent builder groups, and in the CKB community.
 
 **12. Revenue**

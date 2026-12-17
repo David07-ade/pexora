@@ -1,0 +1,9 @@
+// Saves one real payment's public receipt for the home page. node --env-file=.env.local test/make-proof.mjs <paymentId>
+import pg from "pg"; import { readFileSync, writeFileSync } from "node:fs"; import { createHash, createPublicKey, verify } from "node:crypto"; import { fileFor } from "../lib/catalogue.ts";
+const c = new pg.Client({ connectionString: process.env.DATABASE_URL, ssl: { ca: readFileSync("lib/supabase-ca.crt", "utf8") } }); await c.connect();
+const r = (await c.query("select p.id, o.item, p.amount, p.fee, p.payment_hash, r.body, r.signature, v.public_key from payments p join service_receipts r on r.payment_id=p.id join providers v on v.id=p.provider_id join orders o on o.invoice=p.invoice where p.id=$1", [process.argv[2]])).rows[0];
+const at = Object.fromEntries((await c.query("select kind, at from audit_events where payment_id=$1 order by seq", [r.id])).rows.map((e) => [e.kind, e.at])); await c.end();
+const F = ["receipt_id", "task_id", "provider_id", "payment_hash", "service", "output_hash", "delivered_at"], file = fileFor(r.item, r.id), receipt = Object.fromEntries(F.map((k) => [k, r.body[k]]));
+const good = verify(null, Buffer.from("pexora-receipt-v1\n" + JSON.stringify(F.map((k) => [k, receipt[k]]))), createPublicKey(r.public_key), Buffer.from(r.signature, "base64")), same = "0x" + createHash("sha256").update(file.text).digest("hex") === receipt.output_hash, pay = r.payment_hash === receipt.payment_hash;
+console.log({ good, same, pay, seconds: (at["payment.success"] - at["payment.sending"]) / 1000, amount: r.amount, fee: r.fee }); if (!good || !same || !pay) process.exit(1);
+writeFileSync("lib/proof.json", JSON.stringify({ item: r.item, amount: String(r.amount), fee: String(r.fee), paymentHash: r.payment_hash, seconds: (at["payment.success"] - at["payment.sending"]) / 1000, receipt, signature: r.signature, publicKey: r.public_key, file }, null, 1));
