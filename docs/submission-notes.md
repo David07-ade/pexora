@@ -37,7 +37,7 @@ The form says **"Do not submit unedited AI generated content."** These are facts
 
 **10. Validation: needs you, today.**
 - Send https://pexora-app.vercel.app to 3 to 5 people. Ask: "What did you think it did?", "Where did you get stuck?", "Would you give an agent $10 through this?" Write down what they really say, including the bad parts. Don't invent this.
-- You can also report our own testing: 6 of 6 crash tests recovered, and 20 requests at once couldn't overspend.
+- You can also report our own testing: we killed the browser mid-payment six times, and nothing was paid twice or lost (in the latest run five went through and one failed safely), and 20 requests at once couldn't overspend.
 
 **11. Getting users**
 - The home page lets anyone play the agent straight away. There is no sign-up, and the test wallet is ready in two to three minutes.
@@ -54,6 +54,8 @@ The form says **"Do not submit unedited AI generated content."** These are facts
 - Works now: several agents with their own limits, approvals, a sample shop with six items, payment history with search and export, a permanent activity record, and a connector (MCP) so an assistant like Claude can shop within its allowance.
 - Our automated test plays the assistant through that connector: it ordered, paid and got its file, and was refused when it overspent or paid twice. Only say you used Claude itself once you have tried it.
 - Next: fund from a normal wallet, stablecoins, and real shops.
+
+- Point judges to https://pexora-app.vercel.app/judges (six live attacks, the nine criteria, the rules) and https://pexora-app.vercel.app/proof (real test payments they can recompute). These make good test instructions too.
 
 **15. Risks**
 - Safety: test keys sit in the browser. A stolen agent key can only ask, within your limits.

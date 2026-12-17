@@ -1,10 +1,8 @@
-"use client"; import { useEffect, useState } from "react"; import P from "@/lib/proof.json";
+"use client"; import { useEffect, useState } from "react"; import P from "@/lib/proof.json"; import { fingerprint, signedBy } from "@/lib/check";
 // Checks a real receipt with the visitor's own browser. Nothing is sent to us, so they don't have to believe our tick.
-const F = ["receipt_id", "task_id", "provider_id", "payment_hash", "service", "output_hash", "delivered_at"] as const; const un64 = (s: string) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0)); const enc = new TextEncoder();
 const clean = P.file.text, forged = clean.replace("1,43.48", "1,93.48"), price = { ...P.receipt }, swapped = { ...P.receipt, service: "Company list" };
 async function check(file: string, r: typeof P.receipt) {
-  const sha = "0x" + [...new Uint8Array(await crypto.subtle.digest("SHA-256", enc.encode(file)))].map((b) => b.toString(16).padStart(2, "0")).join(""); let sig: boolean | null = null;
-  try { const key = await crypto.subtle.importKey("spki", un64(P.publicKey.replace(/-----[^-]+-----|\s/g, "")), { name: "Ed25519" }, false, ["verify"]); sig = await crypto.subtle.verify({ name: "Ed25519" }, key, un64(P.signature), enc.encode("pexora-receipt-v1\n" + JSON.stringify(F.map((k) => [k, r[k]])))); } catch {}
+  const sha = await fingerprint(file), sig = await signedBy(r, P.signature, P.publicKey);
   return { sha, file: sha === r.output_hash, sig, pay: r.payment_hash === P.paymentHash };
 }
 const cut = (s: string) => s.slice(0, 10) + "…" + s.slice(-8);

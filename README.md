@@ -96,21 +96,21 @@ You need Node 22 or newer.
 ```bash
 npm install
 npm run dev        # http://localhost:4320, with a built-in database
-npm test           # 20 tests of the rules, payments, receipts, agents and shops
+npm test           # 21 tests of the rules, payments, receipts, agents and shops
 ```
 
 Set `DATABASE_URL` to use a hosted Postgres.
 
 ## How we tested it
 
-- **20 automated tests** cover limits, races, duplicates, approvals, final states, forged receipts, separate owners, keys and shops.
+- **21 automated tests** cover limits, races, duplicates, approvals, final states, forged receipts, separate owners, keys and shops.
 - **On the hosted database:** 20 requests at once for a budget that fits 6, and exactly 6 were approved. 10 copies of one request made one payment.
 - **On Fiber testnet:** `live.mjs` runs the whole product as a new visitor with real payments, including an assistant that shops through the connector, is stopped from paying twice, and is stopped from overspending.
-- **Crash test:** `crash.mjs` kills the browser at six moments during a payment. All six finished on reopening, were paid once, and got their receipt.
+- **Crash test:** `crash.mjs` kills the browser at six moments during a payment. Nothing was ever paid twice or left stuck, and the next payment always worked. In the first run all six were paid once. In the latest, five were paid once and Fiber gave up on one, whose money stayed in the wallet.
 
 That last one found a real bug: closing the tab while a payment is settling can jam a Fiber channel for good. The wallet now waits for settlement and replaces a jammed channel by itself.
 
-You can check one of our real receipts in your own browser in the Proof section of the [home page](https://pexora-app.vercel.app/#proof).
+You can check one of our real receipts in your own browser on the [Proof page](https://pexora-app.vercel.app/proof), and attack the live rules on the [Judges page](https://pexora-app.vercel.app/judges).
 
 ## Built with
 

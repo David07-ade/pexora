@@ -12,7 +12,7 @@ function Inner({ children }: { children: React.ReactNode }) {
       {!ready && stage.you && <div className="setup" role="status"><div className="setup-bar"><i style={{ width: `${8 + Math.max(0, step) * 23}%` }} /></div><p><b>{SAY[now]}.</b> The first time takes two to three minutes, because it makes a real transaction on the test network. Look around while you wait.</p></div>}
       {err && <div className="banner" role="alert"><p>{err}</p><div className="row">{!stage.you && <button className="mini" onClick={openWallets}>Open wallet</button>}<button className="icon-btn" aria-label="Dismiss" onClick={() => setErr("")}><Icon n="x" /></button></div></div>}
       <main className="page">{data ? children : <div className="skeleton" aria-label="Loading"><i /><i /><i /><i /></div>}</main>
-      <footer className="app-foot"><p>Pexora runs on Fiber Network and Nervos CKB testnet. The shop and its files are samples.</p><nav aria-label="Footer"><a href="/#how">How it works</a><a href="/#proof">Proof</a><a href="/#judges">Judges</a><a href="/#faq">Questions</a></nav></footer></div>
+      <footer className="app-foot"><p>Pexora runs on Fiber Network and Nervos CKB testnet. The shop and its files are samples.</p><nav aria-label="Footer"><a href="/#how">How it works</a><a href="/proof">Proof</a><a href="/judges">Judges</a><a href="/#faq">Questions</a></nav></footer></div>
     <div className="toast-area" aria-live="polite">{said && <div className={"toast " + said.tone} key={said.id}><b>{said.text}</b>{said.detail && <span>{said.detail}</span>}</div>}</div></div>;
 }
 export default function Shell({ children }: { children: React.ReactNode }) { return <Provider><Lamp quiet /><Inner>{children}</Inner></Provider>; }
